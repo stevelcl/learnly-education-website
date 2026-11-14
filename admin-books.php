@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $inventory = (int) ($_POST['inventory'] ?? 0);
         $coverUrl = trim($_POST['cover_url'] ?? '');
 
-        if ($title !== '' && $author !== '' && $category !== '' && $description !== '') {
+        if ($title !== '' && $author !== '' && $category !== '' && $description !== '' && $price >= 0 && $inventory >= 0) {
             if ($action === 'update') {
                 $stmt = db()->prepare(
                     'UPDATE books SET title = ?, author = ?, category = ?, description = ?, price = ?, inventory = ?, cover_url = ? WHERE id = ?'

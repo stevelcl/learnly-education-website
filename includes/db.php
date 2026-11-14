@@ -6,9 +6,11 @@ function app_config(): array
         'DB_HOST' => getenv('DB_HOST') ?: 'localhost',
         'DB_PORT' => getenv('DB_PORT') ?: '3306',
         'DB_NAME' => getenv('DB_NAME') ?: 'learnly',
-        'DB_USER' => getenv('DB_USER') ?: 'root',
+        'DB_USER' => getenv('DB_USER') ?: '',
         'DB_PASS' => getenv('DB_PASS') ?: '',
         'DB_SSL' => filter_var(getenv('DB_SSL') ?: false, FILTER_VALIDATE_BOOLEAN),
+        'DB_SSL_CA' => getenv('DB_SSL_CA') ?: '',
+        'MAIL_FROM' => getenv('MAIL_FROM') ?: '',
     ];
 
     $localConfig = dirname(__DIR__) . '/config.php';
@@ -46,8 +48,13 @@ function db(): PDO
         PDO::ATTR_EMULATE_PREPARES => false,
     ];
 
-    if (!empty($config['DB_SSL']) && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
-        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+    if (!empty($config['DB_SSL'])) {
+        if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
+        if (!empty($config['DB_SSL_CA']) && defined('PDO::MYSQL_ATTR_SSL_CA')) {
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $config['DB_SSL_CA'];
+        }
     }
 
     $pdo = new PDO($dsn, $config['DB_USER'], $config['DB_PASS'], $options);

@@ -13,8 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
 
-    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
-        $error = 'Please enter a name, valid email, and password with at least 8 characters.';
+    if ($name === '' || strlen($name) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 12) {
+        $error = 'Please enter a name, valid email, and password with at least 12 characters.';
     } elseif (fetch_one('SELECT id FROM users WHERE email = ?', [$email])) {
         $error = 'An account with this email already exists.';
     } else {
@@ -41,7 +41,7 @@ include __DIR__ . '/includes/header.php';
                 <label>Email <input name="email" type="email" required></label>
                 <label>Password
                     <div class="password-field">
-                        <input name="password" type="password" minlength="8" required data-password-input>
+                    <input name="password" type="password" minlength="12" required data-password-input>
                         <button type="button" class="password-toggle" data-password-toggle>Show</button>
                     </div>
                 </label>

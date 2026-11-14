@@ -7,11 +7,11 @@ function book_cover_src(?string $url): string
         return 'assets/images/book-placeholder.svg';
     }
 
-    if (preg_match('/^https?:\/\//i', $url)) {
-        return 'image-proxy.php?src=' . rawurlencode($url);
+    if (preg_match('/^https:\/\//i', $url)) {
+        return $url;
     }
 
-    return $url;
+    return '';
 }
 
 function video_embed_src(?string $url): string

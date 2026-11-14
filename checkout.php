@@ -36,7 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            $stmt = db()->prepare('INSERT INTO orders (user_id, total, status) VALUES (?, ?, "paid")');
+            // Payment is not processed by this coursework project; do not mark an order as paid.
+            $stmt = db()->prepare('INSERT INTO orders (user_id, total, status) VALUES (?, ?, "processing")');
             $stmt->execute([$user['id'], $total]);
             $orderId = (int) db()->lastInsertId();
 
@@ -55,7 +56,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (db()->inTransaction()) {
                 db()->rollBack();
             }
-            $error = $e->getMessage();
+            error_log('Checkout failed: ' . $e->getMessage());
+            $error = 'Checkout could not be completed. Please review stock availability and try again.';
         }
     }
 }

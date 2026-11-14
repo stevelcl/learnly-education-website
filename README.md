@@ -1,77 +1,58 @@
-# Learnly Learning Website
+# Learnly
 
-Learnly is a responsive education website for undergraduate students. It combines course learning resources, a student portal, discussion forum, and academic bookstore with a cart and checkout flow.
+Learnly is a PHP and MySQL education-platform prototype for undergraduate students. It combines course resources, student accounts, a discussion forum, progress tracking, and an academic bookstore in one responsive web application.
 
-## Technology Stack
+## Features
 
-- Front-end: HTML, CSS, JavaScript
-- Back-end: PHP
-- Database: MySQL, compatible with Azure Database for MySQL
+- Course catalogue with notes, YouTube video resources, and quiz content.
+- Student registration, login, dashboard, saved courses, and progress tracking.
+- Discussion forum with replies and administrator/moderator controls.
+- Bookstore with search, session or account-based carts, stock checks, and order history.
+- Administrator pages for courses, books, users, orders, and forum moderation.
 
-## Main Features
+## Technology
 
-- Responsive homepage
-- Course catalogue with lecture notes, videos, quizzes, and progress tracking
-- Student registration and login
-- Personalized student dashboard
-- Discussion forum with Q&A posts and moderation actions
-- Bookstore catalogue with categories, search, cart, checkout, inventory, and purchase history
-- Secure database access using PDO prepared statements
-- Password hashing with PHP `password_hash`
-- CSRF protection for POST forms
+- PHP with server-rendered HTML, sessions, and CSRF-protected forms.
+- MySQL accessed with PDO prepared statements.
+- HTML, CSS, and JavaScript for the responsive interface.
+- Compatible with Azure Database for MySQL when TLS is configured.
 
 ## Setup
 
-1. Create an Azure Database for MySQL flexible server.
-2. Create a database named `learnly`.
-3. Import `database/schema.sql`.
-4. Copy `config.example.php` to `config.php`.
-5. Update `config.php` with your Azure MySQL host, database name, username, password, and SSL setting.
-6. Run the project through a PHP server:
+Prerequisites: PHP 8.1 or later with the PDO MySQL extension, and MySQL 8 or Azure Database for MySQL.
 
-```bash
-php -S localhost:8000
-```
+1. Create a database named `learnly` and import [database/schema.sql](database/schema.sql).
+2. Copy `config.example.php` to `config.php`.
+3. Set the database host, user, password, and TLS settings in `config.php`. This local file is ignored by Git.
+4. For Azure MySQL, keep `DB_SSL` enabled and set `DB_SSL_CA` to a trusted CA certificate path when required by your PHP/MySQL driver.
+5. Configure a valid `MAIL_FROM` address and PHP mail transport to enable password-reset delivery.
+6. Run the project from its directory:
 
-7. Open `http://localhost:8000`.
+   ```bash
+   php -S localhost:8000
+   ```
 
-## Azure Database Notes
+Open `http://localhost:8000` in a browser and register a new student account. To test administration, promote a deliberately created local test account directly in your development database; do not commit test accounts or credentials.
 
-Azure Database for MySQL usually requires SSL. In `config.php`, keep `DB_SSL` enabled unless your server configuration says otherwise.
-
-The sample schema includes seed data for:
-
-- Courses
-- Resources
-- Quiz questions
-- Books
-- Forum posts
-
-## Demo Login
-
-After importing the schema, you can register a new account from the website. The seed data does not include a pre-made user because passwords should be generated securely by the app.
-
-To test moderation tools, register normally and then promote your account in MySQL:
-
-```sql
-UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
-```
-
-## Folder Structure
+## Project structure
 
 ```text
-assets/
-  css/styles.css
-  js/app.js
-includes/
-  auth.php
-  cart.php
-  csrf.php
-  db.php
-  footer.php
-  header.php
-database/
-  schema.sql
-docs/
-  documentation.md
+assets/       Styles, JavaScript, logo, and placeholder artwork
+database/     Schema and non-personal seed content
+docs/         Design and implementation notes
+includes/     Authentication, CSRF, cart, database, and shared layout helpers
+admin-*.php   Administrator management pages
 ```
+
+## Security and privacy
+
+- `config.php` is intentionally excluded from version control; keep credentials in it or your deployment secret store.
+- Database queries use PDO prepared statements and password hashes use PHP’s `password_hash`.
+- State-changing forms include CSRF validation and sessions are regenerated after authentication.
+- Password-reset codes are high-entropy, stored as hashes, valid for one hour, delivered only by email, and never shown in the browser.
+- Remote images load directly in the visitor’s browser over HTTPS; the former server-side image proxy was removed to prevent server-side request forgery.
+- The checkout flow is a prototype and does not handle or confirm real payments. It creates a `processing` order only.
+
+## Production considerations
+
+Use HTTPS, a production mail provider, rate limits on authentication and reset requests, database backups, monitoring, and a payment service that keeps payment-card data outside this application. Review administrator access and database roles before deployment.
